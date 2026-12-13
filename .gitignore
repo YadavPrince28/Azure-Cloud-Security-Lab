@@ -1,0 +1,15 @@
+# Keep private originals and credentials out of version control.
+**/Raw-Evidence/
+**/Private-Evidence/
+**/Unredacted/
+**/raw-logs/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.kdbx
+*.token
+Thumbs.db
+.DS_Store

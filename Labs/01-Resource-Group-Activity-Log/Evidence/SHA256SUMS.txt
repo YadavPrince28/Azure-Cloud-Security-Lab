@@ -1,0 +1,5 @@
+7b8f31e6371d6363a60391a6c92ccee2640715ebc96e1ad048343b15d7a31de2  01-resource-group-overview.png
+8c3157b0c866d90c863722baebbef9c832f0e53d28d3140a7bbd7c5366cb16ce  02-activity-log.png
+57f8e58a34810a688e873a5cd683588915212ceaa026ba9b6827397a6dce56b4  03-resource-group-event-json.png
+1d6abb355d3cb8d0bba8b594a81c7b60df3f91648a1031407b706242c2b1ce32  04-resource-tags.png
+500aa9915b8426921de759b950b9cf63cab10299cdc9151f9cce87c82abdc232  05-tag-write-event-json.png
