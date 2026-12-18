@@ -1,0 +1,5 @@
+time_or_phase,source,subject,result,detail
+2026-12-17 06:49:32 UTC,sshd,Source A,Pre-authentication reset,Client port 31898
+2026-12-17 06:50:00 UTC,sshd,Source A,Pre-authentication reset,Client port 31792
+2026-12-17 06:54:33 UTC,sshd,Source A,Accepted publickey,Client port 31924
+2026-12-17 06:54:33 UTC,PAM,Lab user,Session opened,Ubuntu guest

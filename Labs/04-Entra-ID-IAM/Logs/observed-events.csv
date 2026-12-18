@@ -1,0 +1,4 @@
+time_or_phase,source,subject,result,detail
+Initial review,Entra overview,Lab directory,Free,1 user and 1 group
+Initial review,Entra assigned roles,Administrator,Global Administrator,Directory
+Initial review,Resource group IAM,Administrator,Owner,Inherited from subscription

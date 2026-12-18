@@ -13,6 +13,10 @@ This repository is part of a broader SOC learning portfolio that also includes S
 | Lab | Practical | Evidence status |
 |---|---|---|
 | AZ_LAB_001 | [Azure Resource Group and Activity Log Analysis](Labs/01-Resource-Group-Activity-Log/README.md) | Five screenshot views verified; full event exports pending |
+| AZ_LAB_002 | [Linux VM and SSH baseline](Labs/02-Linux-VM-SSH/README.md) | Ubuntu journal and host checks |
+| AZ_LAB_003 | [NSG and SSH access validation](Labs/03-Network-Security-NSG/README.md) | Two IP flow verify decisions |
+| AZ_LAB_004 | [Entra ID and Azure access review](Labs/04-Entra-ID-IAM/README.md) | Directory and resource scope comparison |
+| AZ_LAB_005 | [Group-based RBAC and identity investigation](Labs/05-Group-Based-RBAC/README.md) | Reader denial and VM Contributor success |
 
 ## Skills demonstrated so far
 
@@ -21,31 +25,31 @@ This repository is part of a broader SOC learning portfolio that also includes S
 - Reconstructed a timeline from actual administrative telemetry.
 - Examined authorization scope, caller information, token timing and password/MFA claims.
 - Distinguished observed evidence from inferences and identified missing telemetry.
+- Validated SSH access with Network Watcher and Ubuntu authentication events.
+- Compared Reader and Virtual Machine Contributor permissions on the same VM.
 
-## Current architecture
+## Access model tested
 
 ```mermaid
 flowchart TD
-    A[Azure subscription] --> B[rg-cloud-soc-lab]
-    U[Authenticated administrator] --> ARM[Azure Resource Manager]
-    ARM --> B
-    ARM --> L[Azure Activity Log]
-    L --> S[SOC analysis]
+  A[Aman] --> S[SG-Soc-Analysts]
+  B[Rahul] --> E[SG-Cloud-Engineers]
+  S -->|Reader| R[rg-cloud-soc-lab]
+  E -->|Virtual Machine Contributor| R
+  R --> V[vm-soc-linux01]
 ```
 
-The resource group currently displays zero matching resources. No VM, Sentinel workspace, detection rule or Defender deployment is claimed as completed in this repository yet.
+Lab 005 compares the denied and successful attempts to deallocate this VM.
 
-## Planned next modules (not completed)
+## Planned work
 
-- Virtual networking, subnets and network security groups.
-- Windows/Linux virtual machines and secure configuration.
-- Microsoft Entra ID and Azure RBAC.
-- Azure Monitor and Log Analytics.
-- Cloud security monitoring, hardening and investigations.
+- Azure Monitor and Log Analytics
+- Microsoft Sentinel and KQL investigations
+- Defender XDR
 
 ## Evidence and responsible publication
 
-Screenshots in the lab folder are sanitized copies of original portal captures. Account identifiers and sensitive authentication-related claims have been obscured. The CSV is a manually reconstructed event summary, **not** an Azure-exported CSV. Raw private evidence is not included. Do not publish secrets, tokens, account identifiers or unredacted logs.
+Lab 01 contains sanitized screenshots. Labs 02–05 contain redacted evidence notes and manually transcribed CSV and JSON records. The checksums cover the included files. Private source captures are excluded.
 
 ## Author
 

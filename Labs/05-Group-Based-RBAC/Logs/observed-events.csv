@@ -1,0 +1,10 @@
+time_or_phase,source,subject,result,detail
+2026-12-18 10:31:15 UTC,Entra interactive,Aman,Interrupted,"Password accepted, interruption cause unconfirmed"
+2026-12-18 10:33:03 UTC,Entra non-interactive,Aman,Success,Azure Portal
+2026-12-18,Portal notification,Aman,Denied,VM restart
+2026-12-18,Portal notification,Aman,Denied,VM deallocation
+2026-12-18 16:42:37 local,Entra interactive,Rahul,Interrupted,50055 expired password
+2026-12-18 16:43:11 local,Entra audit,Rahul,Success,Password change
+2026-12-18 16:44:08 to 16:44:14 local,Entra audit,Rahul,Success,Security information registration
+2026-12-18,Azure Activity Log,Rahul,Succeeded,Deallocate Virtual Machine
+2026-12-18,NSG portal panel,Rahul,401,Individual SSH rule access

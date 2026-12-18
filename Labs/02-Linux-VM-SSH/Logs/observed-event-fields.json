@@ -1,0 +1,34 @@
+{
+  "lab": "AZ_LAB_002",
+  "provenance": "Manual redacted observations, not an Azure export",
+  "observations": [
+    {
+      "time_or_phase": "2026-12-17 06:49:32 UTC",
+      "source": "sshd",
+      "subject": "Source A",
+      "result": "Pre-authentication reset",
+      "detail": "Client port 31898"
+    },
+    {
+      "time_or_phase": "2026-12-17 06:50:00 UTC",
+      "source": "sshd",
+      "subject": "Source A",
+      "result": "Pre-authentication reset",
+      "detail": "Client port 31792"
+    },
+    {
+      "time_or_phase": "2026-12-17 06:54:33 UTC",
+      "source": "sshd",
+      "subject": "Source A",
+      "result": "Accepted publickey",
+      "detail": "Client port 31924"
+    },
+    {
+      "time_or_phase": "2026-12-17 06:54:33 UTC",
+      "source": "PAM",
+      "subject": "Lab user",
+      "result": "Session opened",
+      "detail": "Ubuntu guest"
+    }
+  ]
+}

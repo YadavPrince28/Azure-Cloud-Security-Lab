@@ -1,0 +1,27 @@
+{
+  "lab": "AZ_LAB_003",
+  "provenance": "Manual redacted observations, not an Azure export",
+  "observations": [
+    {
+      "time_or_phase": "2026-12-17",
+      "source": "IP flow verify",
+      "subject": "Source A",
+      "result": "Allow",
+      "detail": "TCP 31664 to 22 via default-allow-ssh priority 100"
+    },
+    {
+      "time_or_phase": "2026-12-17",
+      "source": "IP flow verify",
+      "subject": "Source B",
+      "result": "Deny",
+      "detail": "TCP 31664 to 22 via DenyAllInBound priority 65500"
+    },
+    {
+      "time_or_phase": "2026-12-17",
+      "source": "ss snapshot",
+      "subject": "Source A",
+      "result": "Established",
+      "detail": "Client port 31664 to VM port 22"
+    }
+  ]
+}

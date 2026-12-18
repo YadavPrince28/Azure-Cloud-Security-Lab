@@ -1,0 +1,4 @@
+time_or_phase,source,subject,result,detail
+2026-12-17,IP flow verify,Source A,Allow,TCP 31664 to 22 via default-allow-ssh priority 100
+2026-12-17,IP flow verify,Source B,Deny,TCP 31664 to 22 via DenyAllInBound priority 65500
+2026-12-17,ss snapshot,Source A,Established,Client port 31664 to VM port 22

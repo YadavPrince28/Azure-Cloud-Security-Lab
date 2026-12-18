@@ -1,0 +1,27 @@
+{
+  "lab": "AZ_LAB_004",
+  "provenance": "Manual redacted observations, not an Azure export",
+  "observations": [
+    {
+      "time_or_phase": "Initial review",
+      "source": "Entra overview",
+      "subject": "Lab directory",
+      "result": "Free",
+      "detail": "1 user and 1 group"
+    },
+    {
+      "time_or_phase": "Initial review",
+      "source": "Entra assigned roles",
+      "subject": "Administrator",
+      "result": "Global Administrator",
+      "detail": "Directory"
+    },
+    {
+      "time_or_phase": "Initial review",
+      "source": "Resource group IAM",
+      "subject": "Administrator",
+      "result": "Owner",
+      "detail": "Inherited from subscription"
+    }
+  ]
+}
