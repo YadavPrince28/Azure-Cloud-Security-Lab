@@ -1,0 +1,29 @@
+Selected terminal excerpts from 17 December 2026. Spacing normalized.
+Public source address and key fingerprint masked. Separate checks may show different sessions.
+
+$ hostnamectl
+Static hostname: vm-soc-linux01
+Virtualization: microsoft
+Operating System: Ubuntu 24.04.5 LTS
+Kernel: Linux 7.0.0-1020-azure
+Architecture: x86-64
+
+$ sudo journalctl -t sshd --no-pager --utc -n 30
+Dec 17 06:49:32 vm-soc-linux01 sshd[1482]: Connection reset by authenticating user azureuser [SOURCE-A] port 31898 [preauth]
+Dec 17 06:50:00 vm-soc-linux01 sshd[1484]: Connection reset by authenticating user azureuser [SOURCE-A] port 31792 [preauth]
+Dec 17 06:54:33 vm-soc-linux01 sshd[1654]: Accepted publickey for azureuser from [SOURCE-A] port 31924 ssh2: RSA SHA256:[REDACTED]
+Dec 17 06:54:33 vm-soc-linux01 sshd[1654]: pam_unix(sshd:session): session opened for user azureuser(uid=1000) by azureuser(uid=0)
+
+$ sudo ufw status verbose
+Status: inactive
+
+$ sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication|pubkeyauthentication|maxauthtries|port|kbdinteractiveauthentication) '
+port 22
+maxauthtries 6
+permitrootlogin without-password
+pubkeyauthentication yes
+passwordauthentication no
+kbdinteractiveauthentication no
+
+$ sudo ss -tnp state established
+0 272 172.16.0.4:22 [SOURCE-A]:31664 users:(("sshd",pid=1149,fd=4),("sshd",pid=1034,fd=4))
