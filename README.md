@@ -1,127 +1,112 @@
 # Azure Cloud Security Lab
 
-**Prince Kumar Yadav** · [GitHub](https://github.com/YadavPrince28) · SOC and cloud security portfolio
+**Prince Kumar Yadav** · [GitHub profile](https://github.com/YadavPrince28) · Cloud security and SOC investigations
 
-**5 completed labs** · **31 redacted screenshots** · **13–18 December 2026**
+I use this personal Azure environment to practice how a SOC analyst investigates resource changes, network access and identity activity. Each lab starts with a question, tests it against a controlled environment and records the evidence behind the answer.
 
-I built a small Azure environment to investigate two questions. Who can reach a Linux VM over SSH? Who can stop it through the Azure portal? I tested the network rules, checked the Ubuntu authentication journal and compared two employees’ permissions against the same VM.
+## Project progress
 
-The clearest result came from the access test. **Aman could inspect the VM but could not stop it. Rahul stopped it successfully.** I traced the difference to their groups’ Azure role assignments and checked the outcome in the Activity Log.
+**In progress** · Started 13 December 2026 · Last updated 18 December 2026
 
-## Lab index
+| Completed labs | Published findings reports | Redacted screenshots | Next proposed lab |
+|---:|---:|---:|---|
+| 5 | 5 | 31 | Azure Monitor and Log Analytics |
 
-Each walkthrough pairs the practical steps with screenshots, findings and supporting records.
+[Lab tracker](#lab-tracker) · [Lab summaries](#lab-summaries) · [Evidence guide](#evidence-guide) · [Roadmap](#roadmap)
 
-| Lab | Walkthrough | Evidence | Screenshots |
-|---|---|---|---:|
-| AZ_LAB_001 | [Resource group and Activity Log](Labs/01-Resource-Group-Activity-Log/README.md) | [Resource writes and tags](Labs/01-Resource-Group-Activity-Log/Evidence/) | 5 |
-| AZ_LAB_002 | [Linux VM and SSH authentication](Labs/02-Linux-VM-SSH/README.md) | [SSH journal and host checks](Labs/02-Linux-VM-SSH/Evidence/) | 1 |
-| AZ_LAB_003 | [Network security group and SSH validation](Labs/03-Network-Security-NSG/README.md) | [Allowed and denied flows](Labs/03-Network-Security-NSG/Evidence/) | 4 |
-| AZ_LAB_004 | [Microsoft Entra ID and Azure access](Labs/04-Entra-ID-IAM/README.md) | [Inherited Owner assignment](Labs/04-Entra-ID-IAM/Evidence/) | 1 |
-| AZ_LAB_005 | [Group-based RBAC investigation](Labs/05-Group-Based-RBAC/README.md) | [Sign-ins, audit events and VM operations](Labs/05-Group-Based-RBAC/Evidence/) | 20 |
+## Lab tracker
 
-## Lab environment
+Open a lab title for the full walkthrough with screenshots. The last column links directly to the findings and supporting files.
 
-The lab ran in a personal Azure subscription in Central India. The resource group `rg-cloud-soc-lab` contained the Ubuntu VM `vm-soc-linux01`, its network interface and the network security group `nsg-soc-linux01`.
+| ID | Status | Lab | Verified result | Records |
+|---|---|---|---|---|
+| AZ_LAB_001 | ✅ Complete | [Resource groups and Activity Log](Labs/01-Resource-Group-Activity-Log/README.md) | Two successful operations appeared 10 minutes 39 seconds apart. | [Findings](Labs/01-Resource-Group-Activity-Log/Findings.md) · [Evidence](Labs/01-Resource-Group-Activity-Log/Evidence/) · [Logs](Labs/01-Resource-Group-Activity-Log/Logs/) |
+| AZ_LAB_002 | ✅ Complete | [Linux VM and SSH](Labs/02-Linux-VM-SSH/README.md) | The SSH journal confirmed a public-key login after two connection resets. | [Findings](Labs/02-Linux-VM-SSH/Findings.md) · [Evidence](Labs/02-Linux-VM-SSH/Evidence/) · [Logs](Labs/02-Linux-VM-SSH/Logs/) |
+| AZ_LAB_003 | ✅ Complete | [Network security groups](Labs/03-Network-Security-NSG/README.md) | The approved source matched priority 100. The comparison source matched the default deny rule at 65500. | [Findings](Labs/03-Network-Security-NSG/Findings.md) · [Evidence](Labs/03-Network-Security-NSG/Evidence/) · [Logs](Labs/03-Network-Security-NSG/Logs/) |
+| AZ_LAB_004 | ✅ Complete | [Entra ID and Azure IAM](Labs/04-Entra-ID-IAM/README.md) | IAM showed Owner inherited from the subscription. | [Findings](Labs/04-Entra-ID-IAM/Findings.md) · [Evidence](Labs/04-Entra-ID-IAM/Evidence/) · [Logs](Labs/04-Entra-ID-IAM/Logs/) |
+| AZ_LAB_005 | ✅ Complete | [Group-based RBAC](Labs/05-Group-Based-RBAC/README.md) | Reader could view the VM. Virtual Machine Contributor successfully deallocated it. | [Findings](Labs/05-Group-Based-RBAC/Findings.md) · [Evidence](Labs/05-Group-Based-RBAC/Evidence/) · [Logs](Labs/05-Group-Based-RBAC/Logs/) |
 
-```mermaid
-flowchart TD
-    User["Portal user"] --> Entra["Microsoft Entra ID"]
-    Entra --> ARM["Azure Resource Manager"]
-    Roles["Azure RBAC at resource group scope"] --> ARM
-    ARM -->|Authorized VM action| VM["vm-soc-linux01"]
-    ARM -->|Management events| Activity["Azure Activity Log"]
-    Client["SSH client"] --> NSG["NIC network security group"]
-    NSG -->|Allowed TCP 22| VM
-    VM --> Journal["Ubuntu SSH journal"]
-    Entra --> Identity["Sign-in and audit logs"]
-```
+## Lab summaries
 
-The two paths answer different questions. The portal uses Azure permissions to authorize VM management. SSH reaches the guest through network controls and requires authentication inside Ubuntu.
+The first three labs establish the environment and test SSH access. The next two trace Azure permissions and test their effect on the same VM.
 
-## 01 · Trace an administrative change
+### 01 · [Resource groups and Activity Log](Labs/01-Resource-Group-Activity-Log/README.md)
 
-I created `rg-cloud-soc-lab` and applied the tags `Environment=SOC-Lab` and `Project=Azure-Cloud-Security`. The Activity Log showed a successful resource group update at 16:27:32 IST and a successful tag write at 16:38:11 IST. The two operations were **10 minutes and 39 seconds apart**.
+**Which account changed a resource, at what scope and when?**
 
-![Activity Log showing successful resource group and tag operations](Labs/01-Resource-Group-Activity-Log/Evidence/02-activity-log.png)
+I checked the JSON for the resource group write and tag write against the final tags. The resource group write can represent either creation or an update. The overview and lab record provide the context for creation.
 
-The resource group write operation can represent creation or an update. I used the portal overview and the recorded lab steps to interpret the event. [View the reconstructed timeline](Labs/01-Resource-Group-Activity-Log/Logs/observed-events.csv).
+*13 Dec · Azure Activity Log* · [Key evidence](Labs/01-Resource-Group-Activity-Log/Logs/observed-events.csv)
 
-## 02 · Verify a Linux login
+### 02 · [Linux VM and SSH](Labs/02-Linux-VM-SSH/README.md)
 
-I deployed Ubuntu Server 24.04 LTS on a Standard B2ts_v2 VM in Zone 2. Windows OpenSSH initially rejected the private key because its file permissions were too broad. After correcting the permissions, I confirmed the session in Ubuntu.
+**What evidence distinguishes a connection attempt from a successful login?**
 
-| Time on 17 December (UTC) | SSH journal observation |
+Windows OpenSSH rejected a private key that other local users could read. After I restricted file access, Ubuntu recorded an accepted key and an opened session at 06:54:33 UTC. The client warning helped explain the resets.
+
+*17 Dec · Ubuntu SSH journal* · [Key evidence](Labs/02-Linux-VM-SSH/Evidence/ssh-terminal.txt)
+
+### 03 · [Network security groups](Labs/03-Network-Security-NSG/README.md)
+
+**Did Azure permit the traffic, and what did the host actually receive?**
+
+I kept both ports constant and changed the source address. The comparison was a rule simulation. A separate Ubuntu socket check confirmed an established connection from the approved address.
+
+*17 Dec · IP flow verify* · [Key evidence](Labs/03-Network-Security-NSG/Evidence/03-allowed-ip-flow-from-approved-source.png) · [Comparison result](Labs/03-Network-Security-NSG/Evidence/04-denied-ip-flow-from-comparison-source.png)
+
+### 04 · [Entra ID and Azure IAM](Labs/04-Entra-ID-IAM/README.md)
+
+**Where was access granted, and how far does it extend?**
+
+I reviewed Global Administrator in the directory and Owner in Azure IAM separately. The resource group showed where the Azure permission originated. A review limited to direct assignments at that group would miss the inherited grant.
+
+*Before Lab 05 · Azure IAM* · [Key evidence](Labs/04-Entra-ID-IAM/Evidence/01-owner-inherited-from-subscription.png)
+
+### 05 · [Group-based RBAC](Labs/05-Group-Based-RBAC/README.md)
+
+**Who stopped the VM, and which group assignment allowed it?**
+
+Aman received Reader through SG-Soc-Analysts. His restart and deallocation requests failed. Rahul received Virtual Machine Contributor through SG-Cloud-Engineers. The Activity Log attributed the successful deallocation to Rahul, and the VM overview confirmed its final state.
+
+*18 Dec · Entra logs and Azure Activity Log* · [Key evidence](Labs/05-Group-Based-RBAC/Evidence/19-deallocation-in-activity-log.png)
+
+## Evidence guide
+
+| Investigation question | Start here | Check against |
+|---|---|---|
+| Who changed an Azure resource? | Azure Activity Log | Operation, caller, scope and timestamp |
+| Did a user authenticate? | Entra sign-in logs | Overall status and individual authentication steps |
+| Did an identity or group change? | Entra audit logs | Actor, target and changed properties |
+| Why could a user manage a VM? | Azure IAM | Group membership, role and inherited scope |
+| Did an SSH session open? | Ubuntu SSH journal | Accepted key, session opening and client diagnostics |
+| Would an NSG allow a flow? | Network Watcher IP flow verify | Source, destination, ports and matched rule |
+
+### Repository structure
+
+Every completed lab has a numbered folder under `Labs/`.
+
+| Path inside each lab | Contents |
 |---|---|
-| 06:49:32 | Connection reset before authentication |
-| 06:50:00 | Second reset from the same source |
-| 06:54:33 | Public key accepted and session opened for `azureuser` |
+| `README.md` | Objective, procedure, inline screenshots and analysis |
+| `Findings.md` | Result, SOC interpretation and limitations |
+| `Evidence/` | Redacted screenshots and supporting material |
+| `Evidence/SHA256SUMS.txt` | Checksums for published evidence |
+| `Logs/` | Manually transcribed CSV and JSON records |
 
-The server recorded the resets. The Windows client supplied the explanation for the key issue. [Read the redacted terminal excerpts](Labs/02-Linux-VM-SSH/Evidence/ssh-terminal.txt).
+The 31 screenshots are counted once each. Lab 02 includes SSH terminal excerpts and a later VM overview from the Lab 05 test. The individual walkthroughs distinguish observations from interpretations. Private captures, credentials and keys stay outside the repository.
 
-The following overview was captured during the **18 December access test**, after the VM was deallocated. It confirms the VM configuration and its state at that point.
+## Roadmap
 
-![Ubuntu VM overview showing Stopped (deallocated) after the later access test](Labs/02-Linux-VM-SSH/Evidence/01-vm-stopped-and-deallocated.png)
+These are proposed next steps. Each moves into the completed tracker when its test results, findings and redacted evidence are ready.
 
-## 03 · Test the SSH source restriction
-
-I limited the custom inbound SSH rule to one public IPv4 address using a `/32` prefix. In Network Watcher IP flow verify, I kept the client port at 31664 and the VM port at 22, then changed the source address.
-
-| Source | Decision | Matching rule | Priority |
-|---|---|---|---:|
-| A · Approved address | Allow | `default-allow-ssh` | 100 |
-| B · Comparison address | Deny | `DenyAllInBound` | 65500 |
-
-**Approved source.** The custom SSH rule matched first.
-
-![Network Watcher allowing the approved source on TCP 22](Labs/03-Network-Security-NSG/Evidence/03-allowed-ip-flow-from-approved-source.png)
-
-**Comparison source.** The second address reached the default deny rule.
-
-![Network Watcher denying the comparison source on TCP 22](Labs/03-Network-Security-NSG/Evidence/04-denied-ip-flow-from-comparison-source.png)
-
-IP flow verify evaluates rules. The Ubuntu journal separately confirms a real login from Source A. I did not attempt a live connection from Source B. [Review the network findings](Labs/03-Network-Security-NSG/Findings.md).
-
-## 04 · Trace inherited permissions
-
-The administrator held Global Administrator in Microsoft Entra ID and Owner in Azure. I checked the resource group’s **Access control (IAM)** panel to identify where Owner was granted. The scope showed **Subscription (Inherited)**.
-
-![Owner role inherited from the subscription at resource group scope](Labs/04-Entra-ID-IAM/Evidence/01-owner-inherited-from-subscription.png)
-
-This explains why the administrator could manage the resource group without a separate Owner assignment there. [Review the access assessment](Labs/04-Entra-ID-IAM/Findings.md).
-
-## 05 · Compare two users on the same VM
-
-I created two test identities and assigned permissions to security groups at the resource group scope. The administrator retained subscription-level Owner access.
-
-| Test user | Group | Azure role | Observed outcome |
+| Proposed ID | Status | Focus | Completion check |
 |---|---|---|---|
-| Aman · SOC analyst | `SG-Soc-Analysts` | Reader | Viewed the VM. Restart and deallocation were denied. |
-| Rahul · Cloud engineer | `SG-Cloud-Engineers` | Virtual Machine Contributor | Deallocated the VM. Opening the individual SSH rule returned a 401 error. |
+| AZ_LAB_006 | Next | Azure Monitor and Log Analytics | Locate a known management event in the workspace and match it to the Activity Log. |
+| AZ_LAB_007 | Planned | Linux log collection | Locate a controlled SSH login in collected logs and compare it with the Ubuntu journal. |
+| AZ_LAB_008 | Planned | KQL investigation | Save a query that reconstructs a VM activity timeline with caller, resource and outcome. |
+| AZ_LAB_009 | Planned | Microsoft Sentinel | Test an analytics rule with an authorized event and document the resulting alert investigation. |
+| AZ_LAB_010 | Planned | Microsoft Defender XDR | Review an available incident or training scenario and document the evidence and response. |
 
-![Resource group IAM showing inherited Owner and both group assignments](Labs/05-Group-Based-RBAC/Evidence/15-three-resource-group-assignments.png)
+**Planned capstone** · Investigate an unexpected VM shutdown from sign-in through role assignment and resource activity. Produce a UTC timeline, identify the responsible account, assess authorization and document any evidence gaps.
 
-**Reader test.** The portal displayed the VM details and returned authorization errors for the requested management actions.
-
-![Portal notifications showing the analyst's denied VM operations](Labs/05-Group-Based-RBAC/Evidence/12-reader-restart-and-stop-denied.png)
-
-**Engineer test.** The Activity Log recorded a successful deallocation. I verified Rahul as the caller in the original record and masked the account identifier in the public copy.
-
-![Activity Log showing successful VM deallocation and two role assignment events](Labs/05-Group-Based-RBAC/Evidence/19-deallocation-in-activity-log.png)
-
-I also correlated Rahul’s interrupted sign-in with a password change and security information registration. The registration events alone do not prove that a subsequent MFA challenge succeeded. [Review the identity and access timeline](Labs/05-Group-Based-RBAC/Logs/observed-events.csv).
-
-## Evidence and limitations
-
-- **Screenshots** are redacted copies of portal captures. The count includes each image once, even when two walkthroughs refer to the same capture.
-- **CSV and JSON records** are manual transcriptions of selected observations. Full native exports and some correlation IDs were unavailable.
-- **Integrity** can be checked using each lab’s `Evidence/SHA256SUMS.txt`. Lab 01 covers the sanitized PNGs. Labs 02–05 cover the published lab files except the checksum list itself.
-- **Scope** is limited to authorized tests in my own environment. The tests cover the actions and sources shown here.
-
-## Planned work
-
-- Collect Azure and Linux telemetry in Log Analytics.
-- Build and test KQL queries and Microsoft Sentinel detections.
-- Investigate alerts in Microsoft Defender XDR and document the response.
-
-These modules are planned for later labs.
+<!-- Maintenance: add a tracker row and summary for each verified lab, update the totals and date, then remove its roadmap entry. -->
