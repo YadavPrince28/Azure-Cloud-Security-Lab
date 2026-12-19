@@ -1,0 +1,37 @@
+[
+  {
+    "evidence": "01-security-defaults.png",
+    "check": "Check the tenant configuration",
+    "observation": "Under Entra ID → Overview → Properties → Manage security defaults, the tenant reported Enabled. The separate Azure resource access management switch above it controls a different setting."
+  },
+  {
+    "evidence": "02-rahul-method.png",
+    "check": "Review Rahul’s authentication method",
+    "observation": "The cloud engineer had a usable Software OATH token. The default was an OATH TOTP one-time code and the last use displayed was 18 December. The registration date field shows a dash."
+  },
+  {
+    "evidence": "03-aman-method.png",
+    "check": "Compare Aman’s authentication method",
+    "observation": "The analyst also had a usable Software OATH token with the same displayed last-use date. Both panels show system-preferred MFA enabled with SoftwareOTP. This identifies an available method, without identifying the app vendor or proving a specific challenge."
+  },
+  {
+    "evidence": "04-interactive.png",
+    "check": "Locate the interactive sign-in",
+    "observation": "The first row records Rahul’s successful Azure Portal sign-in to Azure Resource Manager at 10:09:28 UTC on 19 December, or 15:39:28 IST. An interactive sign-in can reuse earlier verification. Public copies hide account names, IP addresses and identifiers."
+  },
+  {
+    "evidence": "05-policy-result.png",
+    "check": "Check the grant requirement",
+    "observation": "The Conditional Access tab shows Security Defaults, the MFA grant control and a successful result. This answers whether the requirement was met. The next view explains how."
+  },
+  {
+    "evidence": "06-auth-details.png",
+    "check": "Interpret Previously satisfied",
+    "observation": "At 10:09:28 UTC the method reads Previously satisfied and Succeeded reads Yes. Entra accepted earlier authentication evidence. The result detail is truncated, so the original method, session and time of the earlier verification remain unconfirmed."
+  },
+  {
+    "evidence": "07-licensing.png",
+    "check": "Verify the policy management boundary",
+    "observation": "The Policies page reports insufficient licensing. The displayed examples describe possible controls. No custom policy was created or tested. Standard custom Conditional Access policies require Entra ID P1 or an eligible equivalent."
+  }
+]

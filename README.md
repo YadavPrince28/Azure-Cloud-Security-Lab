@@ -6,11 +6,11 @@ I use this personal Azure environment to practice how a SOC analyst investigates
 
 ## Project progress
 
-**In progress** · Started 13 December 2026 · Last updated 18 December 2026
+**In progress** · Started 13 December 2026 · Last updated 19 December 2026
 
 | Completed labs | Published findings reports | Redacted screenshots | Next proposed lab |
 |---:|---:|---:|---|
-| 5 | 5 | 31 | Azure Monitor and Log Analytics |
+| 6 | 6 | 38 | Azure Monitor and Log Analytics |
 
 [Lab tracker](#lab-tracker) · [Lab summaries](#lab-summaries) · [Evidence guide](#evidence-guide) · [Roadmap](#roadmap)
 
@@ -25,10 +25,11 @@ Open a lab title for the full walkthrough with screenshots. The last column link
 | AZ_LAB_003 | ✅ Complete | [Network security groups](Labs/03-Network-Security-NSG/README.md) | The approved source matched priority 100. The comparison source matched the default deny rule at 65500. | [Findings](Labs/03-Network-Security-NSG/Findings.md) · [Evidence](Labs/03-Network-Security-NSG/Evidence/) · [Logs](Labs/03-Network-Security-NSG/Logs/) |
 | AZ_LAB_004 | ✅ Complete | [Entra ID and Azure IAM](Labs/04-Entra-ID-IAM/README.md) | IAM showed Owner inherited from the subscription. | [Findings](Labs/04-Entra-ID-IAM/Findings.md) · [Evidence](Labs/04-Entra-ID-IAM/Evidence/) · [Logs](Labs/04-Entra-ID-IAM/Logs/) |
 | AZ_LAB_005 | ✅ Complete | [Group-based RBAC](Labs/05-Group-Based-RBAC/README.md) | Reader could view the VM. Virtual Machine Contributor successfully deallocated it. | [Findings](Labs/05-Group-Based-RBAC/Findings.md) · [Evidence](Labs/05-Group-Based-RBAC/Evidence/) · [Logs](Labs/05-Group-Based-RBAC/Logs/) |
+| AZ_LAB_006 | ✅ Complete | [MFA and identity security](Labs/06-MFA-Identity-Investigation/README.md) | Security Defaults accepted earlier MFA evidence for Rahul. | [Findings](Labs/06-MFA-Identity-Investigation/Findings.md) · [Evidence](Labs/06-MFA-Identity-Investigation/Evidence/) · [Logs](Labs/06-MFA-Identity-Investigation/Logs/) |
 
 ## Lab summaries
 
-The first three labs establish the environment and test SSH access. The next two trace Azure permissions and test their effect on the same VM.
+The first three labs establish the environment and test SSH access. Labs 04 and 05 trace Azure permissions. Lab 06 investigates how Entra satisfied MFA.
 
 ### 01 · [Resource groups and Activity Log](Labs/01-Resource-Group-Activity-Log/README.md)
 
@@ -70,6 +71,14 @@ Aman received Reader through SG-Soc-Analysts. His restart and deallocation reque
 
 *18 Dec · Entra logs and Azure Activity Log* · [Key evidence](Labs/05-Group-Based-RBAC/Evidence/19-deallocation-in-activity-log.png)
 
+### 06 · [MFA and identity security](Labs/06-MFA-Identity-Investigation/README.md)
+
+**Did the successful sign-in require a new one-time code?**
+
+Both test users had Software OATH available. Rahul’s successful sign-in showed Previously satisfied. The records establish that Entra accepted prior MFA evidence. Custom Conditional Access policy creation was unavailable under the tenant license.
+
+*19 Dec · Entra sign-in logs* · [Key evidence](Labs/06-MFA-Identity-Investigation/Evidence/06-auth-details.png)
+
 ## Evidence guide
 
 | Investigation question | Start here | Check against |
@@ -93,7 +102,7 @@ Every completed lab has a numbered folder under `Labs/`.
 | `Evidence/SHA256SUMS.txt` | Checksums for published evidence |
 | `Logs/` | Manually transcribed CSV and JSON records |
 
-The 31 screenshots are counted once each. Lab 02 includes SSH terminal excerpts and a later VM overview from the Lab 05 test. The individual walkthroughs distinguish observations from interpretations. Private captures, credentials and keys stay outside the repository.
+The 38 screenshots are counted once each. Lab 02 includes SSH terminal excerpts and a later VM overview from the Lab 05 test. The individual walkthroughs distinguish observations from interpretations. Private captures, credentials and keys stay outside the repository.
 
 ## Roadmap
 
@@ -101,11 +110,11 @@ These are proposed next steps. Each moves into the completed tracker when its te
 
 | Proposed ID | Status | Focus | Completion check |
 |---|---|---|---|
-| AZ_LAB_006 | Next | Azure Monitor and Log Analytics | Locate a known management event in the workspace and match it to the Activity Log. |
-| AZ_LAB_007 | Planned | Linux log collection | Locate a controlled SSH login in collected logs and compare it with the Ubuntu journal. |
-| AZ_LAB_008 | Planned | KQL investigation | Save a query that reconstructs a VM activity timeline with caller, resource and outcome. |
-| AZ_LAB_009 | Planned | Microsoft Sentinel | Test an analytics rule with an authorized event and document the resulting alert investigation. |
-| AZ_LAB_010 | Planned | Microsoft Defender XDR | Review an available incident or training scenario and document the evidence and response. |
+| AZ_LAB_007 | Next | Azure Monitor and Log Analytics | Locate a known management event in the workspace and match it to the Activity Log. |
+| AZ_LAB_008 | Planned | Linux log collection | Locate a controlled SSH login in collected logs and compare it with the Ubuntu journal. |
+| AZ_LAB_009 | Planned | KQL investigation | Save a query that reconstructs a VM activity timeline with caller, resource and outcome. |
+| AZ_LAB_010 | Planned | Microsoft Sentinel | Test an analytics rule with an authorized event and document the resulting alert investigation. |
+| AZ_LAB_011 | Planned | Microsoft Defender XDR | Review an available incident or training scenario and document the evidence and response. |
 
 **Planned capstone** · Investigate an unexpected VM shutdown from sign-in through role assignment and resource activity. Produce a UTC timeline, identify the responsible account, assess authorization and document any evidence gaps.
 
